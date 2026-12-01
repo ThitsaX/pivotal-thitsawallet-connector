@@ -57,8 +57,7 @@ public class MockDfspBackend {
 
     public LookUp.Response lookUp(LookUp.Request request) throws ThitsaConnectCustomException {
 
-        LOG.info(
-            "LookUp request for idValue {} : {}", request.getIdValue(), toJson(request));
+        LOG.info("LookUp request for idValue {} : {}", request.getIdValue(), toJson(request));
 
         if (request.getIdType() == null) {
             throw error(ErrorCode.MISSING_MANDATORY_ELEMENT, "Required field missing");
@@ -67,10 +66,10 @@ public class MockDfspBackend {
         MockDfspData.Party party = this.store
                                        .findParty(
                                            request.getIdType().getValue(),
-                                           request.getIdValue(),
-                                           request.getIdSubValue())
+                                           request.getIdValue(), request.getIdSubValue())
                                        .orElseThrow(() -> error(
-                                           ErrorCode.PARTY_NOT_FOUND, "ID not found"));
+                                           ErrorCode.PARTY_NOT_FOUND,
+                                           ErrorCode.PARTY_NOT_FOUND.getDefaultMessage()));
 
         LookUp.Response response = new LookUp.Response();
         response.setType(TransactionInitiatorType.CONSUMER.toString());
@@ -86,8 +85,7 @@ public class MockDfspBackend {
         response.setExtensionList(toExtensionList(party.extensionList()));
         response.setSupportedCurrencies(this.settings.getSupportedCurrencies());
 
-        LOG.info(
-            "LookUp response for idValue {} : {}", request.getIdValue(), toJson(response));
+        LOG.info("LookUp response for idValue {} : {}", request.getIdValue(), toJson(response));
 
         return response;
     }
