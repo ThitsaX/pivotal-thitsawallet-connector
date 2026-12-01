@@ -64,9 +64,7 @@ public class MockDfspBackend {
         }
 
         MockDfspData.Party party = this.store
-                                       .findParty(
-                                           request.getIdType().getValue(),
-                                           request.getIdValue(), request.getIdSubValue())
+                                       .findParty(request.getIdType().getValue(), request.getIdValue())
                                        .orElseThrow(() -> error(
                                            ErrorCode.PARTY_NOT_FOUND,
                                            ErrorCode.PARTY_NOT_FOUND.getDefaultMessage()));
@@ -75,7 +73,6 @@ public class MockDfspBackend {
         response.setType(TransactionInitiatorType.CONSUMER.toString());
         response.setIdType(request.getIdType());
         response.setIdValue(party.idValue());
-        response.setIdSubValue(party.idSubValue());
         response.setDisplayName(party.displayName());
         response.setFirstName(party.firstName());
         response.setMiddleName(party.middleName());

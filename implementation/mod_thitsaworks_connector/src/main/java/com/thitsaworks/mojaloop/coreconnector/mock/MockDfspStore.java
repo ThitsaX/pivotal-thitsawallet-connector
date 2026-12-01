@@ -84,12 +84,11 @@ public class MockDfspStore {
         return this.feeMultiplier;
     }
 
-    public synchronized Optional<MockDfspData.Party> findParty(String idType, String idValue,
-                                                               String idSubValue) {
+    public synchronized Optional<MockDfspData.Party> findParty(String idType, String idValue) {
 
         return this.parties
                    .stream()
-                   .filter(party -> matches(party, idType, idValue, idSubValue))
+                   .filter(party -> matches(party, idType, idValue))
                    .findFirst();
     }
 
@@ -118,7 +117,7 @@ public class MockDfspStore {
 
     public synchronized boolean create(MockDfspData.Party party) {
 
-        if (findParty(party.idType(), party.idValue(), party.idSubValue()).isPresent()) {
+        if (findParty(party.idType(), party.idValue()).isPresent()) {
             return false;
         }
 
@@ -153,13 +152,12 @@ public class MockDfspStore {
         return true;
     }
 
-    public synchronized void update(String idType, String idValue, String idSubValue,
-                                    MockDfspData.Party changes) {
+    public synchronized void update(String idType, String idValue, MockDfspData.Party changes) {
 
         for (int i = 0; i < this.parties.size(); i++) {
             MockDfspData.Party existing = this.parties.get(i);
 
-            if (!matches(existing, idType, idValue, idSubValue)) {
+            if (!matches(existing, idType, idValue)) {
                 continue;
             }
 
@@ -173,7 +171,6 @@ public class MockDfspStore {
                     changes.dateOfBirth(),
                     existing.idType(),
                     existing.idValue(),
-                    existing.idSubValue(),
                     changes.extensionList() != null ? changes.extensionList() :
                         existing.extensionList()));
             save(this.dataFile, this.parties);
@@ -182,29 +179,17 @@ public class MockDfspStore {
         }
     }
 
-    public synchronized void delete(String idType, String idValue, String idSubValue) {
+    public synchronized void delete(String idType, String idValue) {
 
-        if (this.parties.removeIf(party -> matches(party, idType, idValue, idSubValue))) {
+        if (this.parties.removeIf(party -> matches(party, idType, idValue))) {
             save(this.dataFile, this.parties);
         }
     }
 
-    private static boolean matches(MockDfspData.Party party, String idType, String idValue,
-                                   String idSubValue) {
+    private static boolean matches(MockDfspData.Party party, String idType, String idValue) {
 
-        if (idType == null || idValue == null) {
-            return false;
-        }
-
-        if (!idType.equals(party.idType()) || !idValue.equals(party.idValue())) {
-            return false;
-        }
-
-        if (!StringUtils.hasText(idSubValue)) {
-            return !StringUtils.hasText(party.idSubValue());
-        }
-
-        return idSubValue.equals(party.idSubValue());
+        return idType != null && idValue != null && idType.equals(party.idType()) &&
+                   idValue.equals(party.idValue());
     }
 
     private void save(Path file, List<MockDfspData.Party> content) {

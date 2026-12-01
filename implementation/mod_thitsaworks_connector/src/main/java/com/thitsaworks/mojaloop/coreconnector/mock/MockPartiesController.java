@@ -69,44 +69,31 @@ public class MockPartiesController {
         return ResponseEntity.noContent().build();
     }
 
-    @GetMapping(
-        {
-            "/repository/parties/{idType}/{idValue}",
-            "/repository/parties/{idType}/{idValue}/{idSubValue}"})
+    @GetMapping("/repository/parties/{idType}/{idValue}")
     public ResponseEntity<MockDfspData.Party> readParty(@PathVariable String idType,
-                                                        @PathVariable String idValue,
-                                                        @PathVariable(required = false)
-                                                        String idSubValue) {
+                                                        @PathVariable String idValue) {
 
         return this.store
-                   .findParty(idType, idValue, idSubValue)
+                   .findParty(idType, idValue)
                    .map(ResponseEntity::ok)
                    .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
-    @PutMapping(
-        {
-            "/repository/parties/{idType}/{idValue}",
-            "/repository/parties/{idType}/{idValue}/{idSubValue}"})
+    @PutMapping("/repository/parties/{idType}/{idValue}")
     public ResponseEntity<Void> updateParty(@PathVariable String idType,
                                             @PathVariable String idValue,
-                                            @PathVariable(required = false) String idSubValue,
                                             @RequestBody MockDfspData.Party party) {
 
-        this.store.update(idType, idValue, idSubValue, party);
+        this.store.update(idType, idValue, party);
 
         return ResponseEntity.noContent().build();
     }
 
-    @DeleteMapping(
-        {
-            "/repository/parties/{idType}/{idValue}",
-            "/repository/parties/{idType}/{idValue}/{idSubValue}"})
+    @DeleteMapping("/repository/parties/{idType}/{idValue}")
     public ResponseEntity<Void> deleteParty(@PathVariable String idType,
-                                            @PathVariable String idValue,
-                                            @PathVariable(required = false) String idSubValue) {
+                                            @PathVariable String idValue) {
 
-        this.store.delete(idType, idValue, idSubValue);
+        this.store.delete(idType, idValue);
 
         return ResponseEntity.noContent().build();
     }

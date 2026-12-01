@@ -34,7 +34,6 @@ public final class MockDfspData {
                         String dateOfBirth,
                         String idType,
                         String idValue,
-                        String idSubValue,
                         List<Extension> extensionList) { }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
