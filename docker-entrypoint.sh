@@ -79,5 +79,6 @@ exec java \
     "-DkeyProvider=${KEY_PROVIDER}" \
     "-DhsmCredPath=${HSM_CRED_PATH}" \
     "-DkeyRefPathPrefix=${KEY_REF_PATH}" \
-    "-DisMockEnabled=${IS_MOCK_ENABLED}" \
+    "-DisMock=${IS_MOCK:-false}" \
+    "-DmockFeeMultiplier=${FEE_MULTIPLIER:-0.05}" \
     $LAUNCH

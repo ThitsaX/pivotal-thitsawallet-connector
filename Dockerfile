@@ -65,6 +65,7 @@ RUN set -eu; \
 
 COPY --from=build /opt/app/implementation/mod_thitsaworks_connector/target/app.jar /opt/app/app.jar
 COPY docker-entrypoint.sh /opt/app/
+COPY mock /opt/app/mock/
 RUN chmod +x /opt/app/docker-entrypoint.sh
 
 EXPOSE 3003
@@ -91,7 +92,8 @@ ENV SDK_CONNECTOR_PORT_NO=8080
 ENV OUTBOUND_ENDPOINT="http://example.com:4001"
 ENV TRANSACTION_AMOUNT_LIMIT=0
 ENV IS_CALCULATE_FEE=true
-ENV IS_MOCK_ENABLED=false
+ENV IS_MOCK=false
+ENV FEE_MULTIPLIER=0.05
 
 # FSPIOP JWS (hub-facing leg). Signing is off by default and is enabled per
 # deployment; key material never appears here — it is read from Vault.

@@ -71,7 +71,8 @@ public class PivotalConfiguration extends CoreConnectorConfiguration {
         private final BigDecimal transactionAmountLimit;
 
         private final Boolean isCalculateFee;
-        private final Boolean isMockEnabled;
+        private final Boolean isMock;
+        private final BigDecimal mockFeeMultiplier;
 
         public Settings() {
 
@@ -85,22 +86,28 @@ public class PivotalConfiguration extends CoreConnectorConfiguration {
             this.transactionAmountLimit = propBigDecimal("transactionAmountLimit", BigDecimal.ZERO);
             this.sdkConnectorPortNo = propInt("sdkConnectorPortNo", 8080);
             this.isCalculateFee = propBoolean("isCalculateFee", true);
-            this.isMockEnabled = propBoolean("isMockEnabled", false);
+            this.isMock = propBoolean("isMock", false);
+            this.mockFeeMultiplier = propBigDecimal("mockFeeMultiplier", new BigDecimal("0.05"));
         }
 
         private static BigDecimal propBigDecimal(String key, BigDecimal def) {
+
             try {
                 return new BigDecimal(prop(key, def.toPlainString()));
             } catch (NumberFormatException e) {
                 return def;
             }
         }
+
         private static String prop(String key, String def) {
+
             String v = System.getProperty(key);
+
             return (v != null && !v.isBlank()) ? v : def;
         }
 
         private static int propInt(String key, int def) {
+
             try {
                 return Integer.parseInt(prop(key, String.valueOf(def)));
             } catch (NumberFormatException e) {
@@ -109,14 +116,18 @@ public class PivotalConfiguration extends CoreConnectorConfiguration {
         }
 
         private static boolean propBoolean(String key, boolean def) {
+
             String value = prop(key, String.valueOf(def)).trim();
+
             return "1".equals(value) || Boolean.parseBoolean(value);
         }
 
         private static List<Currency> parseCurrencies(String raw) {
+
             if (raw == null || raw.isBlank()) {
                 return List.of();
             }
+
             return Arrays.stream(raw.split(","))
                          .map(String::trim)
                          .filter(currency -> !currency.isBlank())
