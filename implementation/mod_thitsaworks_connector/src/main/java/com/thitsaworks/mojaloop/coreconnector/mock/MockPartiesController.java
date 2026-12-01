@@ -70,8 +70,8 @@ public class MockPartiesController {
     }
 
     @GetMapping("/repository/parties/{idType}/{idValue}")
-    public ResponseEntity<MockDfspData.Party> readParty(@PathVariable String idType,
-                                                        @PathVariable String idValue) {
+    public ResponseEntity<MockDfspData.Party> readParty(@PathVariable("idType") String idType,
+                                                        @PathVariable("idValue") String idValue) {
 
         return this.store
                    .findParty(idType, idValue)
@@ -80,8 +80,8 @@ public class MockPartiesController {
     }
 
     @PutMapping("/repository/parties/{idType}/{idValue}")
-    public ResponseEntity<Void> updateParty(@PathVariable String idType,
-                                            @PathVariable String idValue,
+    public ResponseEntity<Void> updateParty(@PathVariable("idType") String idType,
+                                            @PathVariable("idValue") String idValue,
                                             @RequestBody MockDfspData.Party party) {
 
         this.store.update(idType, idValue, party);
@@ -90,8 +90,8 @@ public class MockPartiesController {
     }
 
     @DeleteMapping("/repository/parties/{idType}/{idValue}")
-    public ResponseEntity<Void> deleteParty(@PathVariable String idType,
-                                            @PathVariable String idValue) {
+    public ResponseEntity<Void> deleteParty(@PathVariable("idType") String idType,
+                                            @PathVariable("idValue") String idValue) {
 
         this.store.delete(idType, idValue);
 
@@ -105,7 +105,7 @@ public class MockPartiesController {
     }
 
     @PostMapping("/repository/dfsps/{dfspId}")
-    public ResponseEntity<Object> createDfsp(@PathVariable String dfspId,
+    public ResponseEntity<Object> createDfsp(@PathVariable("dfspId") String dfspId,
                                              @RequestBody(required = false)
                                              List<MockDfspData.Party> parties) {
 
