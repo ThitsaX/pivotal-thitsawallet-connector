@@ -16,6 +16,8 @@
 
 package com.thitsaworks.mojaloop.coreconnector.mock;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.thitsaworks.mojaloop.coreconnector.PivotalConfiguration;
 import com.thitsaworks.mojaloop.coreconnector.component.exception.ThitsaConnectCustomException;
 import com.thitsaworks.mojaloop.coreconnector.component.mojaloop.ErrorCode;
@@ -25,28 +27,38 @@ import com.thitsaworks.mojaloop.coreconnector.fspiop.model.TransactionInitiatorT
 import com.thitsaworks.mojaloop.coreconnector.payload.fspclient.ConfirmationForTransfer;
 import com.thitsaworks.mojaloop.coreconnector.payload.fspclient.DoQuote;
 import com.thitsaworks.mojaloop.coreconnector.payload.fspclient.LookUp;
-import com.thitsaworks.mojaloop.coreconnector.payload.fspclient.ReservationForTransfer;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
-import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.List;
+import java.util.UUID;
 
 @Component
 public class MockDfspBackend {
+
+    private static final Logger LOG = LoggerFactory.getLogger(MockDfspBackend.class);
 
     private final PivotalConfiguration.Settings settings;
 
     private final MockDfspStore store;
 
-    public MockDfspBackend(PivotalConfiguration.Settings settings, MockDfspStore store) {
+    private final ObjectMapper objectMapper;
+
+    public MockDfspBackend(PivotalConfiguration.Settings settings, MockDfspStore store,
+                           ObjectMapper objectMapper) {
 
         this.settings = settings;
         this.store = store;
+        this.objectMapper = objectMapper;
     }
 
     public LookUp.Response lookUp(LookUp.Request request) throws ThitsaConnectCustomException {
+
+        LOG.info(
+            "LookUp request for idValue {} : {}", request.getIdValue(), toJson(request));
 
         if (request.getIdType() == null) {
             throw error(ErrorCode.MISSING_MANDATORY_ELEMENT, "Required field missing");
@@ -74,10 +86,17 @@ public class MockDfspBackend {
         response.setExtensionList(toExtensionList(party.extensionList()));
         response.setSupportedCurrencies(this.settings.getSupportedCurrencies());
 
+        LOG.info(
+            "LookUp response for idValue {} : {}", request.getIdValue(), toJson(response));
+
         return response;
     }
 
     public DoQuote.Response quote(DoQuote.Request request) throws ThitsaConnectCustomException {
+
+        LOG.info(
+            "Quote request for transferId {} : {}",
+            request == null ? null : request.getTransactionId(), toJson(request));
 
         if (request == null || request.getAmount() == null) {
             throw error(ErrorCode.MISSING_MANDATORY_ELEMENT, "Required field missing");
@@ -99,25 +118,36 @@ public class MockDfspBackend {
         response.setPayeeFspCommissionAmountCurrency(request.getCurrency());
         response.setExtensionList(request.getExtensionList());
 
-        return response;
-    }
-
-    public ReservationForTransfer.Response reserve(ReservationForTransfer.Request request) {
-
-        ReservationForTransfer.Response response = new ReservationForTransfer.Response();
-        response.setHomeTransactionId(request.getTransferId());
+        LOG.info(
+            "Quote response for transferId {} : {}", request.getTransactionId(),
+            toJson(response));
 
         return response;
     }
 
     public ConfirmationForTransfer.Response confirm(ConfirmationForTransfer.Request request) {
 
+        LOG.info(
+            "Confirm request for transferId {} : {}", request.getTransferId(),
+            toJson(request));
+
         ConfirmationForTransfer.Response response = new ConfirmationForTransfer.Response();
-        response.setHomeTransactionId(
-            StringUtils.hasText(request.getHomeTransactionId()) ? request.getHomeTransactionId() :
-                request.getTransferId());
+        response.setHomeTransactionId(UUID.randomUUID().toString());
+
+        LOG.info(
+            "Confirm response for transferId {} : {}", request.getTransferId(),
+            toJson(response));
 
         return response;
+    }
+
+    private String toJson(Object value) {
+
+        try {
+            return this.objectMapper.writeValueAsString(value);
+        } catch (JsonProcessingException e) {
+            return String.valueOf(value);
+        }
     }
 
     private static ExtensionList toExtensionList(List<MockDfspData.Extension> extensions) {

@@ -420,12 +420,21 @@ public class ThitsaWalletClientImpl implements FspClientService {
     public ReservationForTransfer.Response doReservationForTransfer(
         ReservationForTransfer.Request request) {
 
-        if (this.settings.getIsMock()) {
-
-            return this.mockDfspBackend.reserve(request);
-        }
-
         ReservationForTransfer.Response response = new ReservationForTransfer.Response();
+
+        try {
+
+            LOG.info(
+                "Reserve request for transferId {} : {}", request.getTransferId(),
+                this.objectMapper.writeValueAsString(request));
+
+            LOG.info(
+                "Reserve response for transferId {} : {}", request.getTransferId(),
+                this.objectMapper.writeValueAsString(response));
+
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
+        }
 
         return response;
     }
