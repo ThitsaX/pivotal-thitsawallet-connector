@@ -70,7 +70,7 @@ public class MockDfspBackend {
                                            request.getIdValue(),
                                            request.getIdSubValue())
                                        .orElseThrow(() -> error(
-                                           ErrorCode.GENERIC_ID_NOT_FOUND, "ID not found"));
+                                           ErrorCode.PARTY_NOT_FOUND, "ID not found"));
 
         LookUp.Response response = new LookUp.Response();
         response.setType(TransactionInitiatorType.CONSUMER.toString());
