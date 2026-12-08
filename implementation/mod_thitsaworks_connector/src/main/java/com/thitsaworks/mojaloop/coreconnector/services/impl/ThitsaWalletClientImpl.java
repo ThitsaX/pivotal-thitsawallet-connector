@@ -35,8 +35,11 @@ import com.thitsaworks.mojaloop.coreconnector.error.ThitsaWalletErrorResponse;
 import com.thitsaworks.mojaloop.coreconnector.fspiop.model.AmountType;
 import com.thitsaworks.mojaloop.coreconnector.fspiop.model.Extension;
 import com.thitsaworks.mojaloop.coreconnector.fspiop.model.ExtensionList;
+import com.thitsaworks.mojaloop.coreconnector.fspiop.model.QuotesPostRequest;
 import com.thitsaworks.mojaloop.coreconnector.fspiop.model.TransactionInitiatorType;
 import com.thitsaworks.mojaloop.coreconnector.mock.MockDfspBackend;
+import com.thitsaworks.mojaloop.coreconnector.fspiop.model.TransfersIDPatchResponse;
+import com.thitsaworks.mojaloop.coreconnector.fspiop.model.TransfersPostRequest;
 import com.thitsaworks.mojaloop.coreconnector.payload.api.LookUpApi;
 import com.thitsaworks.mojaloop.coreconnector.payload.api.QuoteApi;
 import com.thitsaworks.mojaloop.coreconnector.payload.api.TransferApi;
@@ -237,7 +240,7 @@ public class ThitsaWalletClientImpl implements FspClientService {
     }
 
     @Override
-    public DoQuote.Response doQuote(DoQuote.Request request) {
+    public DoQuote.Response doQuote(DoQuote.Request request, QuotesPostRequest quotesPostRequest) {
 
         DoQuote.Response response = new DoQuote.Response();
 
@@ -418,7 +421,7 @@ public class ThitsaWalletClientImpl implements FspClientService {
 
     @Override
     public ReservationForTransfer.Response doReservationForTransfer(
-        ReservationForTransfer.Request request) {
+        ReservationForTransfer.Request request, TransfersPostRequest transfersPostRequest) {
 
         ReservationForTransfer.Response response = new ReservationForTransfer.Response();
 
@@ -441,7 +444,7 @@ public class ThitsaWalletClientImpl implements FspClientService {
 
     @Override
     public ConfirmationForTransfer.Response doConfirmationForTransfer(
-        ConfirmationForTransfer.Request request) {
+        ConfirmationForTransfer.Request request, TransfersIDPatchResponse transfersIDPatchResponse) {
 
         ConfirmationForTransfer.Response response = new ConfirmationForTransfer.Response();
 

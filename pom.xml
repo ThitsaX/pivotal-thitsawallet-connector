@@ -26,7 +26,7 @@
         <spring-boot.version>3.2.0</spring-boot.version>
         <springsecurity.version>6.2.0</springsecurity.version>
         <jackson.version>2.17.2</jackson.version>
-        <nats.version>2.16.0</nats.version>
+        <nats.version>2.27.0</nats.version>
 
         <!-- FSPIOP Interface -->
         <swagger-annotations-version>1.6.3</swagger-annotations-version>
@@ -41,7 +41,7 @@
     <repositories>
         <repository>
             <id>github</id>
-            <url>https://maven.pkg.github.com/thitsax/pivotal-java-connector</url>
+            <url>https://maven.pkg.github.com/thitsax/pivotal-connector</url>
         </repository>
     </repositories>
 
