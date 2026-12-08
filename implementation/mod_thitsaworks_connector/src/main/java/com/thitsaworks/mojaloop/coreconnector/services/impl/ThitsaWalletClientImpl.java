@@ -33,11 +33,11 @@ import com.thitsaworks.mojaloop.coreconnector.error.ThitsaWalletErrorDecoder;
 import com.thitsaworks.mojaloop.coreconnector.error.ThitsaWalletErrorProcessor;
 import com.thitsaworks.mojaloop.coreconnector.error.ThitsaWalletErrorResponse;
 import com.thitsaworks.mojaloop.coreconnector.fspiop.model.AmountType;
-import com.thitsaworks.mojaloop.coreconnector.fspiop.model.Currency;
 import com.thitsaworks.mojaloop.coreconnector.fspiop.model.Extension;
 import com.thitsaworks.mojaloop.coreconnector.fspiop.model.ExtensionList;
 import com.thitsaworks.mojaloop.coreconnector.fspiop.model.QuotesPostRequest;
 import com.thitsaworks.mojaloop.coreconnector.fspiop.model.TransactionInitiatorType;
+import com.thitsaworks.mojaloop.coreconnector.mock.MockDfspBackend;
 import com.thitsaworks.mojaloop.coreconnector.fspiop.model.TransfersIDPatchResponse;
 import com.thitsaworks.mojaloop.coreconnector.fspiop.model.TransfersPostRequest;
 import com.thitsaworks.mojaloop.coreconnector.payload.api.LookUpApi;
@@ -65,7 +65,6 @@ import retrofit2.converter.scalars.ScalarsConverterFactory;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -92,6 +91,8 @@ public class ThitsaWalletClientImpl implements FspClientService {
 
     private final Utility utility;
 
+    private final MockDfspBackend mockDfspBackend;
+
     private static final String PERSON_TO_PERSON = "PERSON_TO_PERSON";
 
     private static final String PERSON_TO_BUSINESS = "PERSON_TO_BUSINESS";
@@ -107,7 +108,7 @@ public class ThitsaWalletClientImpl implements FspClientService {
     public ThitsaWalletClientImpl(PivotalConfiguration.Settings settings, ObjectMapper objectMapper,
                                   ThitsaWalletErrorProcessor thitsawalletErrorProcessor,
                                   FeeEngineErrorProcessor feeEngineErrorProcessor,
-                                  Utility utility) {
+                                  Utility utility, MockDfspBackend mockDfspBackend) {
 
         this.settings = settings;
         this.thitsaWalletService = new RetrofitServiceBuilder<>(
@@ -136,6 +137,7 @@ public class ThitsaWalletClientImpl implements FspClientService {
         this.thitsawalletErrorProcessor = thitsawalletErrorProcessor;
         this.feeEngineErrorProcessor = feeEngineErrorProcessor;
         this.utility = utility;
+        this.mockDfspBackend = mockDfspBackend;
     }
 
     @Override
@@ -147,29 +149,9 @@ public class ThitsaWalletClientImpl implements FspClientService {
 
         try {
 
-            if (this.settings.getIsMockEnabled()) {
+            if (this.settings.getIsMock()) {
 
-                response.setType(TransactionInitiatorType.CONSUMER.toString());
-                response.setIdType(request.getIdType());
-                response.setIdValue(request.getIdValue());
-                response.setIdSubValue("");
-                response.setDisplayName("Aye Chan Mock");
-                response.setFirstName("Aye");
-                response.setMiddleName("Chan");
-                response.setLastName("Mock");
-                response.setMerchantClassificationCode("");
-                response.setFspId("DFSP");
-                response.setDateOfBirth("");
-
-                String supportedCurrencies = "USD,LRD";
-                String[] currencyCodes = supportedCurrencies.split(",");
-                List<Currency> supportedCurrenciesList = new ArrayList<>();
-                for (String currencyCode : currencyCodes) {
-
-                    supportedCurrenciesList.add(Currency.fromValue(currencyCode));
-                }
-
-                response.setSupportedCurrencies(supportedCurrenciesList);
+                response = this.mockDfspBackend.lookUp(request);
 
             } else {
 
@@ -264,37 +246,9 @@ public class ThitsaWalletClientImpl implements FspClientService {
 
         try {
 
-            if (this.settings.getIsMockEnabled()) {
+            if (this.settings.getIsMock()) {
 
-                response.setQuoteId(request.getQuotedId());
-                response.setTransactionId(request.getTransactionId());
-                response.setTransferAmount(new BigDecimal(request.getAmount())
-                                               .stripTrailingZeros()
-                                               .toPlainString()
-                                               .stripTrailing());
-                response.setTransferAmountCurrency(request.getCurrency());
-                response.setPayeeFspFeeAmount("0");
-                response.setPayeeFspFeeAmountCurrency(request.getFeesCurrency());
-                response.setPayeeReceiveAmount(new BigDecimal(request.getAmount())
-                                                   .stripTrailingZeros()
-                                                   .toPlainString()
-                                                   .stripTrailing());
-                response.setPayeeReceiveAmountCurrency(request.getCurrency());
-                response.setPayeeFspCommissionAmount("0");
-                response.setPayeeFspCommissionAmountCurrency(request.getFeesCurrency());
-                response.setExpiration(request.getExpiration());
-                response.setGeoCode(request.getGeoCode());
-                response.setExtensionList(request.getExtensionList());
-
-                String supportedCurrencies = "USD,LRD";
-
-                List<String> supportedCurrenciesList = new ArrayList<>();
-
-                for (String currencyCode : supportedCurrencies.split(",")) {
-                    supportedCurrenciesList.add(currencyCode.trim());
-                }
-
-                response.setSupportedCurrencies(supportedCurrenciesList);
+                response = this.mockDfspBackend.quote(request);
 
             } else {
 
@@ -471,6 +425,20 @@ public class ThitsaWalletClientImpl implements FspClientService {
 
         ReservationForTransfer.Response response = new ReservationForTransfer.Response();
 
+        try {
+
+            LOG.info(
+                "Reserve request for transferId {} : {}", request.getTransferId(),
+                this.objectMapper.writeValueAsString(request));
+
+            LOG.info(
+                "Reserve response for transferId {} : {}", request.getTransferId(),
+                this.objectMapper.writeValueAsString(response));
+
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
+        }
+
         return response;
     }
 
@@ -482,9 +450,9 @@ public class ThitsaWalletClientImpl implements FspClientService {
 
         try {
 
-            if (this.settings.getIsMockEnabled()) {
+            if (this.settings.getIsMock()) {
 
-                response.setHomeTransactionId(request.getTransferId());
+                response = this.mockDfspBackend.confirm(request);
 
             } else {
 
