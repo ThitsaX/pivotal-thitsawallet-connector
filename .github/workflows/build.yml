@@ -47,18 +47,18 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Test GitHub Packages token
-        run: |
-          if [ -z "${GH_PACKAGES_TOKEN}" ]; then
-            echo "::error::GH_PACKAGES_TOKEN repository secret is missing or empty"
-            exit 1
-          fi
-          curl -i -L -f -u "${GITHUB_ACTOR}:${GH_PACKAGES_TOKEN}" \
-            "https://maven.pkg.github.com/thitsax/pivotal-java-connector/com/thitsaworks/mojaloop/coreconnector/mod-pivotal-connector-api/0.0.8/mod-pivotal-connector-api-0.0.8.pom" \
-            -o /tmp/common.pom
-          echo "GitHub Packages token works in Actions"
         env:
           GITHUB_ACTOR: pyaesoneaung-thitsaworks
           GH_PACKAGES_TOKEN: ${{ secrets.GH_PACKAGES_TOKEN }}
+        run: |
+          if [ -z "$GH_PACKAGES_TOKEN" ]; then
+            echo "::error::GH_PACKAGES_TOKEN repository secret is missing or empty"
+            exit 1
+          fi
+          curl --fail --location --silent --show-error \
+            --user "${GITHUB_ACTOR}:${GH_PACKAGES_TOKEN}" \
+            "https://maven.pkg.github.com/thitsax/pivotal-connector/com/thitsaworks/mojaloop/coreconnector/mod-pivotal-connector-api/0.0.44/mod-pivotal-connector-api-0.0.44.pom" \
+            --output /tmp/mod-pivotal-connector-api.pom
 
       - name: Build and push
         id: docker_build
