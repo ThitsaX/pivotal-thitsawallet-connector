@@ -431,17 +431,9 @@ public class ThitsaWalletClientImpl implements FspClientService {
                 "Reserve request for transferId {} : {}", request.getTransferId(),
                 this.objectMapper.writeValueAsString(request));
 
-            throw new ThitsaConnectCustomException(
-                ErrorCode.GENERIC_VALIDATION_ERROR.getStatusCode().toString() + ":" +
-                    ErrorCode.GENERIC_VALIDATION_ERROR.getDefaultMessage() + ":" +
-                    "Reservation cannot proceed because the payee received amount is zero or negative after fee calculation.");
-
-        } catch (ThitsaConnectCustomException e) {
-            LOG.error(
-                "Reserve Error Response from payee connector for transferId {} : {}",
-                request.getTransferId(), e.getMessage());
-
-            response.setError(this.thitsawalletErrorProcessor.process(e));
+            LOG.info(
+                "Reserve response for transferId {} : {}", request.getTransferId(),
+                this.objectMapper.writeValueAsString(response));
         } catch (JsonProcessingException e ) {
             throw new RuntimeException(e);
         }
