@@ -18,18 +18,37 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Select release image tags
+        if: github.event_name == 'release'
+        id: release_tags
+        env:
+          PRERELEASE: ${{ github.event.release.prerelease }}
+        run: |
+          if [[ "$GITHUB_REF_NAME" =~ ^v([0-9]+\.[0-9]+\.[0-9]+-alpha\.[0-9]+)$ ]]; then
+            # Keep alpha isolated even if the release was marked as stable.
+            tags=("${BASH_REMATCH[1]}")
+          elif [[ "$PRERELEASE" == false && "$GITHUB_REF_NAME" =~ ^v(([0-9]+\.[0-9]+)\.[0-9]+)$ ]]; then
+            tags=("$GITHUB_REF_NAME" "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}" latest)
+          else
+            echo "::error::Expected vX.Y.Z-alpha.N or a stable vX.Y.Z release"
+            exit 1
+          fi
+          {
+            echo 'tags<<EOF'
+            printf 'type=raw,value=%s\n' "${tags[@]}"
+            echo 'EOF'
+          } >> "$GITHUB_OUTPUT"
+
       - name: Docker meta
         id: docker_meta
         uses: docker/metadata-action@v5
         with:
           images: ghcr.io/${{ github.repository }}
           flavor: |
-            latest=${{ github.event_name == 'release' }}
+            latest=false
           tags: |
-            type=match,pattern=v\d+\.\d+\.\d+,enable=${{ github.event_name == 'release' }}
-            type=match,pattern=v(\d+\.\d+\.\d+),enable=${{ github.event_name == 'release' }},group=1
-            type=match,pattern=v(\d+\.\d+)\.\d+,enable=${{ github.event_name == 'release' }},group=1
-            type=sha,event=push,value={{sha}},format=long,enable=${{ github.event_name != 'release' }}
+            ${{ steps.release_tags.outputs.tags }}
+            type=sha,format=long,enable=${{ github.event_name == 'push' }}
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}/tree/${{ github.sha }}
 
@@ -57,7 +76,7 @@ jobs:
           fi
           curl --fail --location --silent --show-error \
             --user "${GITHUB_ACTOR}:${GH_PACKAGES_TOKEN}" \
-            "https://maven.pkg.github.com/thitsax/pivotal-connector/com/thitsaworks/mojaloop/coreconnector/mod-pivotal-connector-api/0.0.44/mod-pivotal-connector-api-0.0.44.pom" \
+            "https://maven.pkg.github.com/thitsax/pivotal-connector/com/thitsaworks/mojaloop/coreconnector/mod-pivotal-connector-api/0.0.45-alpha.2/mod-pivotal-connector-api-0.0.45-alpha.2.pom" \
             --output /tmp/mod-pivotal-connector-api.pom
 
       - name: Build and push
